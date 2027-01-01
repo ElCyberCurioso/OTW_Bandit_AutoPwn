@@ -115,3 +115,30 @@ def test_get_progress_summary(monkeypatch):
     assert s["pending"] == ["bandit2", "bandit10"]  # sorted by level number
     assert s["total"] == 5
     assert s["solved_count"] == 3
+
+
+# --- bandit28_29 wiring (no network) ------------------------------------
+
+def test_bandit28_29_clones_and_reads_history(monkeypatch):
+    calls = {}
+
+    monkeypatch.setattr(ec.ssh_utilities, "ssh_connection", lambda u, p: _FakeClient())
+    monkeypatch.setattr(ec.remote_utilities, "get_temp_directory", lambda c, u: "/tmp/x")
+
+    def _fake_clone(client, temp_dir, repo_url, password):
+        calls["repo_url"] = repo_url
+        calls["temp_dir"] = temp_dir
+
+    monkeypatch.setattr(ec.remote_utilities, "git_clone_remote", _fake_clone)
+
+    def _fake_run(client, command):
+        calls["command"] = command
+        return "THEPASSWORD29"
+
+    monkeypatch.setattr(ec.ssh_utilities, "run", _fake_run)
+
+    result = ec.bandit28_29("bandit28", "pw", "bandit29")
+
+    assert result == {"next_password": "THEPASSWORD29"}
+    assert calls["repo_url"].endswith("/home/bandit28-git/repo")
+    assert "git log -p" in calls["command"] and "/tmp/x" in calls["command"]
