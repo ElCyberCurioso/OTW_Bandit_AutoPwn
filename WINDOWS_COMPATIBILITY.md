@@ -79,8 +79,9 @@ Usa Windows Terminal (recomendado) en lugar del CMD tradicional:
 - Los emojis en mensajes fueron reemplazados por texto para mejor compatibilidad
 
 ### Dependencias Específicas de Plataforma
-- `pexpect`: Solo se instala en sistemas Unix (Linux/Mac)
-- No es necesario en Windows ya que se usan métodos alternativos
+- `pexpect` ya no es una dependencia: el clonado de git del nivel bandit27→28
+  se hace ahora en el host remoto (vía shell interactivo SSH), igual que los
+  niveles 29→32, por lo que el proyecto es totalmente multiplataforma.
 
 ## 🎮 Prueba Rápida
 

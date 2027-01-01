@@ -39,7 +39,7 @@ def update_info_for_user(user_to_update, is_automated=False, new_password="", ne
     else:
         json_manage.save_credentials_json(data)
 
-def delete_info_for_user(user_to_update, fields=None):
+def delete_info_for_user(user_to_update, fields=None, is_automated=False):
     fields = fields or []
     changes = ""
     updated = False
@@ -49,7 +49,7 @@ def delete_info_for_user(user_to_update, fields=None):
     if entry is None:
         print(f"User '{user_to_update}' not found.")
         return
-    
+
     for key in fields:
         if not entry[key]:
             changes += f"{key}: already empty\n"
@@ -57,11 +57,16 @@ def delete_info_for_user(user_to_update, fields=None):
             changes += f"{key}: {entry[key]} -> \"\" (empty)\n"
             entry[key] = ""
             updated = True
-    
+
     if not updated:
         print("No changes detected.")
         return
-    
+
+    # Automated callers (e.g. the GUI) skip the interactive confirmation prompt.
+    if is_automated:
+        json_manage.save_credentials_json(data)
+        return
+
     if _confirm_changes(changes):
         print("Performing changes...")
         json_manage.save_credentials_json(data)
@@ -216,6 +221,33 @@ def get_custom_data_json(cols=None, users=None, as_list=True, is_print=False, fi
         return _handle_list_case(data, fields, cols, is_print, users)
     else:
         return _handle_dataframe_case(data, fields, is_print, is_markdown)
+
+def get_progress_summary():
+    """Summarise exploitation progress from stored data.
+
+    A user counts as "solved" when it has a stored password or sshkey. Returns a
+    dict with solved/pending user lists (sorted by level number) plus totals.
+    """
+    data = json_manage.get_info_json()
+    solved = []
+    pending = []
+    for entry in data:
+        user = entry.get("user", "")
+        has_secret = str(entry.get("password", "")).strip() or str(entry.get("sshkey", "")).strip()
+        (solved if has_secret else pending).append(user)
+
+    def _level(user):
+        digits = "".join(filter(str.isdigit, user))
+        return int(digits) if digits else 0
+
+    solved.sort(key=_level)
+    pending.sort(key=_level)
+    return {
+        "solved": solved,
+        "pending": pending,
+        "total": len(solved) + len(pending),
+        "solved_count": len(solved),
+    }
 
 # Print string into a box on console
 #   +-----------+

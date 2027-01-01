@@ -51,8 +51,18 @@ def export_to_pdf(df, filename="output.pdf", title="Information Report"):
 
 def export_to_excel(data, filename="output.xlsx"):
     df = pd.DataFrame(data)
-    
+
     df.to_excel(filename, index=False)
+
+def export_to_json(df, filename="output.json"):
+    df.to_json(filename, orient="records", indent=2, force_ascii=False)
+
+def export_to_csv(df, filename="output.csv"):
+    df.to_csv(filename, index=False)
+
+def export_to_markdown(df, filename="output.md"):
+    with open(filename, "w", encoding="utf-8") as f:
+        f.write(df.to_markdown(index=False))
 
 def _prepare_export_filename(filename, users, extension, export_folder=constants.EXPORT_FOLDER):
     """
@@ -91,19 +101,56 @@ def manage_excel(df, filename, users, export_folder=constants.EXPORT_FOLDER):
     filepath, file_exists = _prepare_export_filename(filename, users, ".xlsx", export_folder)
     if file_exists:
         return
-    
+
     print(f"​\nExporting to Excel: {filepath}")
     export_to_excel(df, filepath)
 
+# Method that manages JSON exports
+def manage_json(df, filename, users, export_folder=constants.EXPORT_FOLDER):
+    filepath, file_exists = _prepare_export_filename(filename, users, ".json", export_folder)
+    if file_exists:
+        return
+
+    print(f"​\nExporting to JSON: {filepath}")
+    export_to_json(df, filepath)
+
+# Method that manages CSV exports
+def manage_csv(df, filename, users, export_folder=constants.EXPORT_FOLDER):
+    filepath, file_exists = _prepare_export_filename(filename, users, ".csv", export_folder)
+    if file_exists:
+        return
+
+    print(f"​\nExporting to CSV: {filepath}")
+    export_to_csv(df, filepath)
+
+# Method that manages Markdown exports
+def manage_markdown(df, filename, users, export_folder=constants.EXPORT_FOLDER):
+    filepath, file_exists = _prepare_export_filename(filename, users, ".md", export_folder)
+    if file_exists:
+        return
+
+    print(f"​\nExporting to Markdown: {filepath}")
+    export_to_markdown(df, filepath)
+
 # Main export method
-def export(array_selected_fields, filename, users=None, is_pdf=False, is_excel=False):
+def export(array_selected_fields, filename, users=None, is_pdf=False, is_excel=False,
+           is_json=False, is_csv=False, is_markdown=False):
     users = users or []
     df = data_utilities.get_custom_data_json(users=users, as_list=False, is_print=False, fields=array_selected_fields)
-    
-    if is_pdf or is_excel:
-        if is_pdf:
-            manage_pdf(df, filename, users)
-        if is_excel:
-            manage_excel(df, filename, users)
-    else:
+
+    handlers = [
+        (is_pdf, manage_pdf),
+        (is_excel, manage_excel),
+        (is_json, manage_json),
+        (is_csv, manage_csv),
+        (is_markdown, manage_markdown),
+    ]
+
+    handled = False
+    for flag, handler in handlers:
+        if flag:
+            handler(df, filename, users)
+            handled = True
+
+    if not handled:
         print("Wrong format...")

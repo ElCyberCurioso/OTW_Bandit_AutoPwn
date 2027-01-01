@@ -12,7 +12,12 @@ def handle_menu(_):
 # Method that handles HACK mode
 def handle_hack(args):
     utilities.validate_user(args.user)
-    ec.main(args.user)
+    from_user = getattr(args, "from_user", None)
+    if from_user:
+        utilities.validate_user(from_user)
+        ec.exploit_range(from_user, args.user)
+    else:
+        ec.main(args.user)
 
 # Method that handles EDIT mode
 def handle_edit(args):
@@ -87,16 +92,16 @@ def handle_export(args):
     if args.user:
         utilities.validate_user(args.user)
         users = args.user
-    
-    # Determinar nombre del archivo
-    filename = ""
-    if args.pdf:
-        filename = args.pdf
-    elif args.excel:
-        filename = args.excel
-    
-    if args.pdf:
-        export_utilities.export(array_selected_fields, filename, users, is_pdf=True, is_excel=False)
-    if args.excel:
-        export_utilities.export(array_selected_fields, filename, users, is_pdf=False, is_excel=True)
-        
+
+    # Each format flag carries its own output filename; export whichever are set.
+    exports = [
+        (args.pdf, {"is_pdf": True}),
+        (args.excel, {"is_excel": True}),
+        (getattr(args, "json", None), {"is_json": True}),
+        (getattr(args, "csv", None), {"is_csv": True}),
+        (getattr(args, "markdown", None), {"is_markdown": True}),
+    ]
+
+    for filename, kwargs in exports:
+        if filename:
+            export_utilities.export(array_selected_fields, filename, users, **kwargs)

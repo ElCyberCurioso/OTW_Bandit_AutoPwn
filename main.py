@@ -53,10 +53,15 @@ def main():
     export_parser.add_argument("-p","--pdf", metavar="PDF_FILE", help="Export to PDF")
     export_parser.add_argument("-e", "--excel", metavar="EXCEL_FILE", help="Export to Excel")
     export_parser.add_argument("-f", "--fields", metavar="FIELDS", help='Fields to export: "user","password","details","tags","url","sshkey","temp_folder","notes"', action=CustomAction)
+    export_parser.add_argument("-j", "--json", metavar="JSON_FILE", help="Export to JSON")
+    export_parser.add_argument("-c", "--csv", metavar="CSV_FILE", help="Export to CSV")
+    export_parser.add_argument("-m", "--markdown", metavar="MD_FILE", help="Export to Markdown")
     export_parser.add_argument("user", nargs="?", help=constants.TARGET_USER)
 
     # Hack Mode
     hack_parser = subparsers.add_parser("hack", help="Special hack mode (for testing)")
+    hack_parser.add_argument("-f", "--from", dest="from_user", metavar="LEVEL",
+                             help="Start the chain from this level (e.g. bandit5) using its stored credentials")
     hack_parser.add_argument("user", help=constants.TARGET_USER)
 
     args = parser.parse_args()
@@ -87,12 +92,7 @@ if __name__ == "__main__":
         "questionary": "questionary",
         "tabulate": "tabulate"
     }
-    
-    # Añadir pexpect solo en sistemas Unix
-    import sys
-    if sys.platform != 'win32':
-        required["pexpect"] = "pexpect"
-    
+
     # Check if required modules are installed
     # If not, ask permissions and try to install them
     check_modules.check_and_install_modules(required)

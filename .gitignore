@@ -8,3 +8,4 @@ lib/text_formatter.py
 __pycache__/*
 /.info.json
 test_temp_folder.py
+gui_settings.json

@@ -1,4 +1,4 @@
-import os, shutil, pexpect
+import os, shutil
 
 # Check if file exist on the current directory or an indicated one
 def check_file_exists(this_file, file_name, file_directory=None):
@@ -55,17 +55,3 @@ def create_subfolder_on_resources_folder(resources_path, subfolders):
 # Create the resources folder (if needed) and a named subfolder inside it
 def resources_subfolder(name):
     return create_subfolder_on_resources_folder(create_resources_folder(), name)
-
-# Manage to clone a git repo locally into a destination folder (via pexpect)
-def git_clone_local(repo_url, current_password, dest_dir):
-    # Iniciamos el proceso interactivo
-    child = pexpect.spawn(f"git clone {repo_url} {dest_dir}", encoding='utf-8')
-
-    # Espera el prompt de contraseña
-    child.expect("assword:")
-    child.sendline(current_password)
-
-    # Espera a que termine
-    child.expect(pexpect.EOF)
-
-    print(child.before)

@@ -16,6 +16,7 @@ Perfect for beginners who want to learn basic Linux and scripting techniques.
 - 🚀 Automated SSH command execution for each level
 - 📊 Uses Pandas to read, edit, and save user data
 - 🔐 Options to view, edit, and add users
+- 🖥️ Optional desktop GUI (CustomTkinter) — see [GUI_README.md](GUI_README.md), launch with `python main_gui.py`
 
 ## ⚡ Quick Installation
 
