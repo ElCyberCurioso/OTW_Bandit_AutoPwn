@@ -106,13 +106,13 @@ python main_gui.py
 ## 🎨 Temas
 
 ### Tema Oscuro (Dark Mode)
-![Dark Theme](docs/dark-theme.png)
+![Dark Theme](docs/screenshots/settings-dark.png)
 - Fondo oscuro para reducir fatiga visual
 - Colores de acento verdes (estilo hacker)
 - Ideal para uso nocturno
 
 ### Tema Claro (Light Mode)
-![Light Theme](docs/light-theme.png)
+![Light Theme](docs/screenshots/settings-light.png)
 - Fondo claro para mejor legibilidad
 - Colores suaves y profesionales
 - Ideal para uso diurno
